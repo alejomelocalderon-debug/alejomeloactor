@@ -174,7 +174,7 @@ a.card:hover{border-color:var(--red);transform:translateY(-4px)}
 .pagehero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);gap:24px;align-items:end}
 .pagehero .cut{margin-bottom:calc(-1*clamp(36px,5vw,80px));max-width:420px;justify-self:end;width:100%}
 .pagehero.bgp{background:#050505;min-height:min(62svh,560px);display:flex;align-items:center}
-.pagehero.bgp::before{content:"";position:absolute;top:0;bottom:0;right:0;width:62%;background:var(--bgp) center 25%/cover no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 50%);mask:linear-gradient(90deg,transparent,#000 50%)}
+.pagehero.bgp::before{content:"";position:absolute;top:0;bottom:0;right:0;width:62%;background:var(--bgp) var(--bgpos,center 25%)/cover no-repeat;transform-origin:var(--bgorig,50% 30%);-webkit-mask:linear-gradient(90deg,transparent,#000 50%);mask:linear-gradient(90deg,transparent,#000 50%)}
 .view.on .pagehero.bgp::before{animation:pan 12s ease-out both}
 @keyframes pan{from{transform:scale(1.12)}}
 .pagehero.bgp .wrap{width:100%;grid-template-columns:minmax(0,1fr)}
@@ -276,6 +276,7 @@ footer .wrap{align-items:center;display:flex;flex-wrap:wrap;gap:12px 28px;justif
 @media(max-width:760px){.tlf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*max(5vw,16px));padding-right:max(5vw,16px)}.tlf::-webkit-scrollbar{display:none}.tlf button{flex:0 0 auto}.tlnav{display:none}.stop{flex-basis:80vw}.swipe{display:block}}
 @media(max-width:600px){.book{columns:2;column-gap:8px}.shot2{margin-bottom:8px}.shot2 b{font-size:11px;left:10px;bottom:8px;letter-spacing:.08em}}
 @media(prefers-reduced-motion:reduce){.view.on .rv:not(.seen),.rail:not(.seen) .stop{opacity:1;transform:none}}
+@media(max-width:760px){.pagehero.bgp.eyeh{align-items:flex-end;min-height:600px}.pagehero.bgp.eyeh::before{opacity:.85;background-size:100% auto;background-position:center -190px;-webkit-mask:linear-gradient(180deg,#000 38%,transparent 64%);mask:linear-gradient(180deg,#000 38%,transparent 64%)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -364,7 +365,7 @@ footer .wrap{align-items:center;display:flex;flex-wrap:wrap;gap:12px 28px;justif
 </section>
 
 <section class="view" id="v-bitacora">
-  <div class="pagehero band bgp" style="--bgp:url(img/fotos/ojo.webp)"><div class="wrap"><h1 class="rv">Bitácora</h1><p class="rv" style="--d:1">Diario personal de oficio: procesos, audiciones, formación y lo que voy aprendiendo en el camino.</p></div></div>
+  <div class="pagehero band bgp eyeh" style="--bgp:url(img/fotos/ojo.webp);--bgpos:center 60%;--bgorig:50% 60%"><div class="wrap"><h1 class="rv">Bitácora</h1><p class="rv" style="--d:1">Diario personal de oficio: procesos, audiciones, formación y lo que voy aprendiendo en el camino.</p></div></div>
   <div class="band"><div class="wrap"><div class="filters" id="filters"></div><div class="posts" id="posts"></div><p class="note" style="margin-top:20px">Las entradas marcadas como borrador esperan la revisión de Alejandro antes de publicarse.</p></div></div>
 </section>
 <section class="view" id="v-post"><div class="band"><div class="article" id="article"></div></div></section>
