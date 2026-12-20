@@ -263,6 +263,19 @@ footer .wrap{align-items:center;display:flex;flex-wrap:wrap;gap:12px 28px;justif
 .note{font-size:14px;color:var(--mute)}
 @media(max-width:900px){.grid3,.posts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.book{grid-template-columns:repeat(2,minmax(0,1fr))}.credit{grid-template-columns:90px minmax(0,1fr)}.credit p{grid-column:2}}
 @media(max-width:640px){.hero .wrap,.grid2,.sechead,.contact,.cta .wrap{grid-template-columns:minmax(0,1fr)}.grid3,.posts{grid-template-columns:minmax(0,1fr)}.frame{max-height:440px}.hero .wrap{min-height:0}.credit{grid-template-columns:minmax(0,1fr);gap:4px}.credit p{grid-column:1}}
+.view.on .rv:not(.seen){animation:none;opacity:0;transform:translateY(28px)}
+#prog{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:var(--gold);z-index:60;pointer-events:none;box-shadow:0 0 10px rgba(210,173,102,.6)}
+.rail:not(.seen) .stop{opacity:0}
+.rail.seen .stop{animation:rise .75s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*80ms)}
+.stop .media::before{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(115deg,transparent 35%,rgba(255,236,190,.16) 50%,transparent 65%);transform:translateX(-120%);transition:transform 1s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.stop:hover .media::before{transform:translateX(120%)}
+@media(hover:hover){.stop:hover{transform:perspective(900px) translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}}
+.swipe{display:none;font-size:13px;color:var(--mute);letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px}
+.swipe i{display:inline-block;font-style:normal;color:#d2ad66;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(8px)}}
+@media(max-width:760px){.tlf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*max(5vw,16px));padding-right:max(5vw,16px)}.tlf::-webkit-scrollbar{display:none}.tlf button{flex:0 0 auto}.tlnav{display:none}.stop{flex-basis:80vw}.swipe{display:block}}
+@media(max-width:600px){.book{columns:2;column-gap:8px}.shot2{margin-bottom:8px}.shot2 b{font-size:11px;left:10px;bottom:8px;letter-spacing:.08em}}
+@media(prefers-reduced-motion:reduce){.view.on .rv:not(.seen),.rail:not(.seen) .stop{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -425,8 +438,9 @@ const tl=(id,items,areas,clipWord)=>{
     const cur=list.find(it=>it.id===sel);
     box.innerHTML=(areas.length?'':'<div class="tlf-none"></div>')+`<div class="tlf"${areas.length?'':' hidden'}>${['Todo',...areas].map(a=>`<button type="button" data-f="${esc(a)}" aria-pressed="${a===f}">${esc(a)}</button>`).join('')}</div>`+
     (list.length?`<div class="tlnav"><button type="button" data-m="-1" aria-label="Anterior">←</button><button type="button" data-m="1" aria-label="Siguiente">→</button></div>
-    <div class="rail" tabindex="0" aria-label="Ruta cronológica">${list.map(it=>`<button type="button" class="stop" data-id="${esc(it.id)}" aria-pressed="${it.id===sel}"><div class="media">${media(it,false)}</div><div class="in"><div class="y">${it.y??'Año por confirmar'}</div><h3>${esc(it.t)}</h3><div class="k">${esc(it.r)} · ${esc(it.k)}</div></div></button>`).join('')}</div>`
+    <p class="swipe" aria-hidden="true">Desliza <i>→</i></p><div class="rail" tabindex="0" aria-label="Ruta cronológica">${list.map((it,n)=>`<button type="button" class="stop" style="--i:${n}" data-id="${esc(it.id)}" aria-pressed="${it.id===sel}"><div class="media">${media(it,false)}</div><div class="in"><div class="y">${it.y??'Año por confirmar'}</div><h3>${esc(it.t)}</h3><div class="k">${esc(it.r)} · ${esc(it.k)}</div></div></button>`).join('')}</div>`
     :`<p class="empty">Aún no hay proyectos cargados en esta área.</p>`);
+    const rl=box.querySelector('.rail');if(rl)window.seeIt?seeIt(rl):rl.classList.add('seen');
   };
   box.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -485,6 +499,10 @@ const go=()=>{
   const c=$('#curtain');c.classList.add('shut');
   setTimeout(()=>{show();c.classList.remove('shut')},470);
 };
+const seeIt=(()=>{if(!('IntersectionObserver' in window))return el=>el.classList.add('seen');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.08});return el=>io.observe(el)})();window.seeIt=seeIt;
+document.querySelectorAll('.rv').forEach(seeIt);
+{const pb=document.createElement('div');pb.id='prog';document.body.appendChild(pb);const up=()=>{const h=document.documentElement.scrollHeight-innerHeight;pb.style.setProperty('--p',h>0?(scrollY/h).toFixed(4):0)};addEventListener('scroll',up,{passive:true});addEventListener('hashchange',()=>setTimeout(up,600));up()}
+if(!reduce&&matchMedia('(hover:hover)').matches)document.addEventListener('pointermove',e=>{const st=e.target.closest&&e.target.closest('.stop');if(!st)return;const r=st.getBoundingClientRect();st.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*8).toFixed(2)+'deg');st.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*6).toFixed(2)+'deg')},{passive:true});
 tl('tl-escena',escena,['Teatro musical','Teatro','Infantil','Danza'],'Clip');
 tl('tl-cine',cine,[],'Mini reel');
 addEventListener('hashchange',go);go();
